@@ -316,9 +316,9 @@
     mapQuery: "Trường Đại học FPT Hà Nội",
   };
   // Mã ngắn cho link: https://tai30052005.github.io/thu-moi/?tgd27 (mã viết thường, không dấu)
-  const GUESTS = {
+  const GUESTS = new Map(Object.entries({
     tgd27: "Ban nắm đầu TGD27",
-  };
+  }));
   // =================================
 
   // Icon lấy từ bộ icon của ALAP (frontend/src/shared/ui/icon-paths.ts)
@@ -335,7 +335,7 @@
   const part = (o) => start.toLocaleDateString("vi-VN", { ...TZ, ...o });
   const weekday = part({ weekday: "long" }), dd = part({ day: "2-digit" }), mm = part({ month: "2-digit" });
   const fullDate = part({ day: "2-digit", month: "2-digit", year: "numeric" });
-  const guestRaw = new URLSearchParams(location.search).get("ten") ?? GUESTS[location.search.slice(1).toLowerCase()];
+  const guestRaw = new URLSearchParams(location.search).get("ten") ?? GUESTS.get(location.search.slice(1).toLowerCase());
   const guest = (guestRaw || "").trim().slice(0, 40);
   const name = guest || "bạn";
   const gcal = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
