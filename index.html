@@ -348,7 +348,8 @@
   const part = (o) => start.toLocaleDateString("vi-VN", { ...TZ, ...o });
   const weekday = part({ weekday: "long" }), dd = part({ day: "2-digit" }), mm = part({ month: "2-digit" });
   const fullDate = part({ day: "2-digit", month: "2-digit", year: "numeric" });
-  const picked = GUESTS.get(location.search.slice(1).toLowerCase());
+  // Chỉ lấy mã đứng đầu, bỏ phần Messenger/Zalo tự gắn thêm (vd: ?quynhanh&fbclid=...)
+  const picked = GUESTS.get(location.search.slice(1).split("&")[0].toLowerCase());
   const custom = typeof picked === "object" ? picked : {};
   const guestRaw = new URLSearchParams(location.search).get("ten") ?? custom.name ?? picked;
   const guest = (guestRaw || "").trim().slice(0, 40);
