@@ -255,11 +255,11 @@
         <div class="date" id="date" aria-hidden="true"></div>
       </header>
       <span class="pill white kicker rise" style="--i:1"><i data-i="school"></i>Thư mời · Bảo vệ đồ án tốt nghiệp</span>
-      <h1 class="rise" style="--i:2">Thân gửi <span class="name" id="guest">bạn</span></h1>
+      <h1 class="rise" style="--i:2"><span id="hi">Thân gửi</span> <span class="name" id="guest">bạn</span></h1>
     </div>
 
-    <p class="rise" style="--i:3">Sau nhiều tháng cùng nhóm SEP490-G21 xây dựng ALAP, mình sắp bước vào buổi bảo vệ đồ án tốt nghiệp trước Hội đồng.</p>
-    <p class="rise" style="--i:4">Mình rất mong bạn có thể đến dự, nghe mình trình bày và cùng chụp vài tấm ảnh kỷ niệm sau buổi bảo vệ.</p>
+    <p class="rise" style="--i:3" id="p1">Sau nhiều tháng cùng nhóm SEP490-G21 xây dựng ALAP, mình sắp bước vào buổi bảo vệ đồ án tốt nghiệp trước Hội đồng.</p>
+    <p class="rise" style="--i:4" id="p2">Mình rất mong bạn có thể đến dự, nghe mình trình bày và cùng chụp vài tấm ảnh kỷ niệm sau buổi bảo vệ.</p>
 
     <div class="info">
       <div class="row rise" style="--i:5"><span class="tile t-info"><i data-i="schedule"></i></span><div><small>Thời gian</small><strong id="when"></strong></div></div>
@@ -290,7 +290,7 @@
     <footer class="sign">
       <div class="bubble" id="bubble"></div>
       <div class="txt">
-        <i>Thân mến,</i>
+        <i id="bye">Thân mến,</i>
         <div class="who" id="host"></div>
         <small>Nhóm SEP490-G21 · Trường Đại học FPT</small>
       </div>
@@ -318,7 +318,19 @@
   // Mã ngắn cho link: https://tai30052005.github.io/thu-moi/?tgd27 (mã viết thường, không dấu)
   const GUESTS = new Map(Object.entries({
     tgd27: "Ban nắm đầu TGD27",
-    quynhanh: "bé iu Quỳnh Anh",
+    quynhanh: {
+      name: "bé iu Quỳnh Anh",
+      hi: "Gửi",
+      p1: "Sau bao nhiêu tháng chạy deadline cùng ALAP, cuối cùng anh cũng sắp bước vào buổi bảo vệ đồ án tốt nghiệp rồi. Cảm ơn em đã luôn ở bên, động viên anh qua những đêm thức khuya sửa lỗi.",
+      p2: "Hôm đó anh muốn nhìn xuống và thấy em ngồi ở đó. Em đến cổ vũ anh nhé, xong mình chụp thật nhiều ảnh kỷ niệm cùng nhau.",
+      note: "Còn thiếu đúng 1%, và 1% đó là em.",
+      doneNote: "Đủ 100% rồi. Có em là anh yên tâm!",
+      yes: "Em sẽ đến",
+      thanks: "Thương em nhiều! Hẹn gặp em vào ngày {ngay} nhé.",
+      bubble: "Hẹn gặp em vào ngày {ngay} nhé!",
+      bye: "Thương em,",
+      ask: "Mục cuối cùng cần em xác nhận ↓",
+    },
   }));
   // =================================
 
@@ -336,9 +348,23 @@
   const part = (o) => start.toLocaleDateString("vi-VN", { ...TZ, ...o });
   const weekday = part({ weekday: "long" }), dd = part({ day: "2-digit" }), mm = part({ month: "2-digit" });
   const fullDate = part({ day: "2-digit", month: "2-digit", year: "numeric" });
-  const guestRaw = new URLSearchParams(location.search).get("ten") ?? GUESTS.get(location.search.slice(1).toLowerCase());
+  const picked = GUESTS.get(location.search.slice(1).toLowerCase());
+  const custom = typeof picked === "object" ? picked : {};
+  const guestRaw = new URLSearchParams(location.search).get("ten") ?? custom.name ?? picked;
   const guest = (guestRaw || "").trim().slice(0, 40);
   const name = guest || "bạn";
+  // Lời mặc định; khách nào có lời riêng trong GUESTS thì dùng lời đó
+  const T = {
+    hi: "Thân gửi",
+    note: "Chặng cuối là buổi bảo vệ, rất mong có bạn ở đó.",
+    doneNote: "Đủ 100% rồi. Cảm ơn bạn đã xác nhận!",
+    yes: "Mình sẽ đến",
+    thanks: "Cảm ơn {ten}! Hẹn gặp bạn vào ngày {ngay} nhé.",
+    bubble: "Hẹn gặp {ten} vào ngày {ngay} nhé!",
+    bye: "Thân mến,",
+    ask: "Mục cuối cùng cần bạn xác nhận ↓",
+    ...custom,
+  };
   const gcal = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -360,7 +386,14 @@
   $("fNotice").textContent = `${EVENT.room} · ${hm(start)}, ${weekday} ${fullDate}`;
   $("fWait").textContent = `Người cổ vũ: ${name}`;
   $("fEvent").textContent = `Bảo vệ đồ án · ${fullDate.slice(0, 5)}`;
-  $("bubble").textContent = `Hẹn gặp ${name} vào ngày ${dd}/${mm} nhé!`;
+  const fill = (t) => t.replaceAll("{ten}", name).replaceAll("{ngay}", `${dd}/${mm}`);
+  $("bubble").textContent = fill(T.bubble);
+  $("hi").textContent = T.hi;
+  $("bye").textContent = T.bye;
+  $("progNote").textContent = T.note;
+  $("yes").lastElementChild.textContent = T.yes;
+  if (T.p1) $("p1").textContent = T.p1;
+  if (T.p2) $("p2").textContent = T.p2;
   $("map").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(EVENT.mapQuery);
   $("cal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE"
     + "&text=" + encodeURIComponent("Bảo vệ đồ án – " + EVENT.host)
@@ -433,7 +466,7 @@
     await sleep(300);
     line();
     line("num", "4/5 mục đã sẵn sàng");
-    line("str", "Mục cuối cùng cần bạn xác nhận ↓");
+    line("str", T.ask);
     promptLine().append(el("span", "cursor"));
     $("skip").hidden = true;
     $("open").hidden = false;
@@ -490,8 +523,8 @@
     $("prog").classList.add("done");
     $("fill").style.width = "100%";
     countTo(100);
-    $("progNote").textContent = "Đủ 100% rồi. Cảm ơn bạn đã xác nhận!";
-    $("thanksText").textContent = `Cảm ơn ${name}! Hẹn gặp bạn vào ngày ${dd}/${mm} nhé.`;
+    $("progNote").textContent = T.doneNote;
+    $("thanksText").textContent = fill(T.thanks);
     $("thanks").hidden = false;
     burst(60);
   });
