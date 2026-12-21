@@ -31,6 +31,7 @@
   body.light { background: var(--bg) radial-gradient(#d9dde3 1px, transparent 1px) 0 0 / 22px 22px; }
   [hidden] { display: none !important; }
   svg.i { width: 1em; height: 1em; fill: currentColor; flex: none; }
+  .flag { width: 1.15em; height: .77em; margin-left: .22em; vertical-align: .02em; border-radius: 3px; box-shadow: 0 1px 4px rgb(0 0 0 / .28); }
   .tire { fill-rule: evenodd; margin-left: .18em; vertical-align: -.1em; animation: roll 3s linear infinite; }
   @keyframes roll { to { transform: rotate(360deg); } }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
@@ -325,7 +326,13 @@
     culiid25: "anh em culiid25",
     "3thangngu": "nhóm 3 thằng ngu",
     lop: { name: "anh em lốp", icon: "tire" },
-    bodoi: "anh em bodoi go japan",
+    bodoi: {
+      name: "anh em bodoi go japan",
+      badge: '<svg class="flag" viewBox="0 0 30 20" aria-label="Cờ Nhật Bản" role="img"><rect width="30" height="20" rx="3" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></svg>',
+      yes: "Rõ, sẽ có mặt!",
+      thanks: "Rõ! Hẹn gặp anh em vào ngày {ngay} nhé.",
+      bubble: "Hẹn gặp anh em vào ngày {ngay}, nhớ có mặt đúng giờ nhé!",
+    },
     bome: {
       name: "bố mẹ",
       hi: "Gửi",
@@ -400,6 +407,7 @@
 
   // ---- Điền thư mời ----
   $("guest").textContent = name;
+  if (custom.badge) $("guest").insertAdjacentHTML("beforeend", custom.badge);
   if (ICONS[custom.icon]) $("guest").insertAdjacentHTML("beforeend", `<svg class="i ${custom.icon}" viewBox="0 0 256 256" aria-hidden="true"><path d="${ICONS[custom.icon]}"/></svg>`);
   $("when").textContent = `${hm(start)} – ${hm(end)} · ${weekday}, ${fullDate}`;
   $("where").textContent = EVENT.place;
